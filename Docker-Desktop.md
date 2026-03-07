@@ -230,3 +230,49 @@ Full Reset (Deletes volumes—use with caution!).
 ```
 docker-compose down -v
 ```
+
+## CORS
+
+### 1. The Application Level (Spring Boot Global Config)
+This is the most common way to handle CORS within a Java microservice. You define a WebMvcConfigurer bean to apply rules across the entire application.
+
+How: Create a @Configuration class that implements addCorsMappings.
+
+Best For: Development environments or standalone APIs.
+
+Pros: Easy to version control with your code; allows for dynamic origin loading via @Value environment variables.
+
+Cons: Every microservice must repeat this configuration; slight overhead as Spring must process these headers for every request.
+
+### 2. The Infrastructure Level (Reverse Proxy / Nginx)
+This is the "Lead Engineer" choice for production. You place an Nginx container in front of your App and UI.
+
+How: Use Nginx to "alias" the backend. For example, http://localhost/api points to the backend, and http://localhost/ points to the frontend.
+
+Best For: Production, Docker Compose, and Kubernetes.
+
+Pros: Zero CORS issues because the browser sees a single origin; better performance; centralized SSL termination.
+
+Cons: Requires managing an extra configuration file (nginx.conf).
+
+### 3. The Annotation Level (@CrossOrigin)
+A "quick and dirty" method where you place an annotation directly on your RestControllers.
+
+How: Add @CrossOrigin(origins = "http://localhost:4200") above your class or method.
+
+Best For: Testing a single endpoint or very small projects.
+
+Pros: Extremely fast to implement.
+
+Cons: High maintenance; easy to forget an endpoint; leads to "Configuration Drift" (inconsistent security across the app).
+
+### 4. The Gateway Level (API Gateway)
+In a large microservices mesh (Spring Cloud Gateway or AWS API Gateway), CORS is handled at the entry point of the entire cluster.
+
+How: Configure CORS filters at the Gateway level so individual microservices don't even know CORS exists.
+
+Best For: Large-scale enterprise architectures.
+
+Pros: Centralized security policy; microservices stay "clean" and focused only on business logic.
+
+Cons: Requires an API Gateway infrastructure.
