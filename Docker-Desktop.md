@@ -171,3 +171,62 @@ In this setup, we use `docker exec` because the official Ollama container image 
 
 - **Database containers** → Start ready; you define the schema.
 - **AI containers** → Start empty; you download the model separately.
+
+
+## Docker Build Compose
+
+### 1. Monorepo Project Structure
+Maintain a clean separation of concerns within a single root folder.
+
+Root: Contains docker-compose.yml and shared configurations.
+
+TODO-BE: Spring Boot application (Java, Maven).
+
+TODO-UI: Angular frontend (Node.js, Nginx).
+
+### 2. Multi-Stage Dockerfiles (Best Practice)
+Use multi-stage builds to separate the "Build" environment from the "Runtime" environment for smaller, more secure images.
+
+Spring Boot: Build with maven:3.9.6-eclipse-temurin-17, then run using a slim eclipse-temurin:17-jre image.
+
+Angular: Build with node:20, then serve static assets using nginx:alpine.
+
+### 3. Strategic Configuration (Spring Profiles)
+Avoid hardcoding hostnames. Use Spring Profiles to switch between local and containerized environments.
+
+application-dev.properties: Uses localhost for IDE-based development.
+
+application-prod.properties: Uses Docker Service Names (e.g., jdbc:postgresql://postgres-db:5432/tododb).
+
+Activation: Set SPRING_PROFILES_ACTIVE=prod in the docker-compose.yml.
+
+### 4. Orchestration Logic (docker-compose.yml)
+Build Context: Map build: ./TODO-BE and build: ./TODO-UI to their respective folders.
+
+Service Healthchecks: Use healthcheck to ensure the Backend waits for the Database and AI model to be fully functional before starting.
+
+Postgres: Use pg_isready.
+
+Ollama: Check if the model is loaded using ollama list | grep llama3.
+
+Volumes (Persistence):
+
+pgdata: Internal volume for database records.
+
+ollama_data: Use external: true if you want to link to a pre-existing 5GB Llama 3 download.
+
+### 5. Key Automation Commands
+Build & Start: 
+```
+docker-compose up --build
+```
+
+Clean Up:  (Removes containers/networks but keeps volumes).
+```
+docker-compose down
+```
+
+Full Reset (Deletes volumes—use with caution!).
+```
+docker-compose down -v
+```
