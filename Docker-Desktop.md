@@ -141,4 +141,33 @@ With this volume:
 |-----------|-------------|
 | `ollama/ollama` | The official Docker image from Docker Hub containing the Ollama runtime and all required Linux dependencies. |
 
+## Pull lllama model
+```
+docker exec -it ollama ollama pull llama3
+```
+## Database vs AI Model Setup
 
+### 1. Database vs. AI Model: The Key Difference
+
+| Component | Explanation |
+|-----------|-------------|
+| **PostgreSQL (The Database)** | When you run the Postgres container, the database engine is ready immediately. You don't need to download a predefined table structure because you define the schema yourself using SQL. |
+| **Ollama (The AI Engine)** | Ollama starts as an empty shell. Unlike databases, AI models (such as Llama 3) are multi-gigabyte binary files that must be downloaded from a remote registry (the Ollama Library) before the engine can process requests. |
+
+---
+
+### 2. Why `docker exec` for the Pull?
+
+In this setup, we use `docker exec` because the official Ollama container image does not know which AI model you want to use when it starts.
+
+| Approach | Description |
+|----------|-------------|
+| **Database Approach** | Databases are usually configured at container startup using environment variables such as `POSTGRES_PASSWORD` or `POSTGRES_DB`. |
+| **AI Model Approach** | With Ollama, we run a command like `docker exec ollama ollama pull <model>` to download the model at runtime and store it in the persistent volume created for the container. |
+
+---
+
+### Key Idea
+
+- **Database containers** → Start ready; you define the schema.
+- **AI containers** → Start empty; you download the model separately.
