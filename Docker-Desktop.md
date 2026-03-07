@@ -79,5 +79,66 @@ psql -U postgres -d todo_db
 | `-U postgres` | The User | Specifies the database user name to connect as. `postgres` is the default **superuser** created when the database is installed. |
 | `-d todo_db` | The Database | Tells the client which specific database inside the server you want to open. A single PostgreSQL server can hold many different databases. |
 
+## Fire a LLM Model
+``` bash
+docker run -d -v ollama_data:/root/.ollama -p 11434:11434 --name ollama ollama/ollama
+```
+## Docker Command Breakdown (Ollama Container)
+
+### 1. The Core Flags
+
+| Component | Description |
+|-----------|-------------|
+| `docker run` | The instruction to create and start a new container from an image. |
+| `-d` (Detached) | Runs the container in the background. Without this, your terminal would be locked to the Ollama logs, and the container would stop when you close the terminal window. |
+| `--name ollama` | Assigns a human-readable name to the container. This allows you to run commands like `docker exec -it ollama ...` instead of using a random container ID like `a1b2c3d4`. |
+
+---
+
+### 2. Port Mapping (`-p 11434:11434`)
+
+| Part | Meaning |
+|-----|---------|
+| **Host Port (Left)** | The port on your actual computer. |
+| **Container Port (Right)** | The port inside the Docker container where Ollama listens. |
+
+**Why it matters**
+
+Your Spring Boot `application.properties` uses:http://localhost:11434/
+
+
+This flag tells Docker:
+
+> When something hits port `11434` on my laptop, send it directly to the Ollama engine inside the container.
+
+---
+
+### 3. Volume Persistence (`-v ollama_data:/root/.ollama`)
+
+| Component | Description |
+|-----------|-------------|
+| `ollama_data` | A named Docker volume managed by Docker. |
+| `/root/.ollama` | The internal folder where Ollama stores downloaded LLM models. |
+
+**Why it matters**
+
+LLM models (like **Llama 3** or **Phi-3**) are several gigabytes in size.
+
+Without this volume:
+
+- Stopping or removing the container would delete all downloaded models.
+
+With this volume:
+
+- Your models stay safely stored on your hard drive.
+- Containers can be recreated without re-downloading models.
+
+---
+
+### 4. The Image (`ollama/ollama`)
+
+| Component | Description |
+|-----------|-------------|
+| `ollama/ollama` | The official Docker image from Docker Hub containing the Ollama runtime and all required Linux dependencies. |
 
 
