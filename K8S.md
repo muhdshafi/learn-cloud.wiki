@@ -63,3 +63,19 @@ The database is exposed through a service.
 Spring Boot application connects to the database using: jdbc:postgresql://db-service:5432/todo_db
 
 Kubernetes automatically handles the routing to the correct database Pod, even if the Pod restarts or moves to another node.
+
+# How do we ensure your database is resilient in Kubernetes
+1.  Deployment: Ensures that if the Postgres process crashes, a new Pod is automatically started (Self-healing).
+
+1.  PVC: Ensures that the new Pod can re-attach to the same data on disk (Persistence).
+
+1.  Service: Ensures the Backend doesn't lose the connection when the Database Pod's IP changes (Service Discovery).
+
+## Understanding accessModes
+# Kubernetes Persistent Volume Access Modes
+
+| Mode | Short Name | Real-World Use Case |
+|-----|------------|---------------------|
+| **ReadWriteOnce** | RWO | Used for **databases** like PostgreSQL or MySQL. Only one node can mount the volume at a time, preventing data corruption. |
+| **ReadOnlyMany** | ROX | Used for **static assets or configuration data**. Multiple pods can read the same data (e.g., shared images or libraries), but none can modify it. |
+| **ReadWriteMany** | RWX | Used for **shared file systems** like NFS or EFS. Multiple pods can read and write to the same storage (e.g., web servers sharing uploaded files). |
