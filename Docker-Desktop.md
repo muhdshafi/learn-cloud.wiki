@@ -47,3 +47,37 @@ This section remains empty until you enable the cluster in settings. Once active
 
 **Lead Engineer Perspective:**  
 Modern Docker uses BuildKit. This section helps you debug why a build is slow. As a lead, you care about layer caching—if you structure your Dockerfile correctly (e.g., copying `pom.xml` before the code), your builds will be significantly faster.
+
+# Fire up the Database
+``` bash
+docker run --name todo-db -e POSTGRES_PASSWORD=my-secret-pw -e POSTGRES_DB=todo_db -p 5432:5432 -d postgres:15-alpine
+```
+
+### Anatomy of the Command
+
+| Component | Flag | Purpose |
+|-----------|------|---------|
+| `docker run` | The Action | Tells Docker to create and start a new container. |
+| `--name todo-db` | The Identifier | Gives the container a specific name so you don't have to use a random ID (like `a1b2c3d4`). |
+| `-e POSTGRES_PASSWORD=...` | Env Variable | Injects a "Secret." Postgres requires a password to initialize the internal database. |
+| `-e POSTGRES_DB=todo_db` | Env Variable | Tells Postgres to create a database named `todo_db` automatically on startup. |
+| `-p 5432:5432` | Port Mapping | Host:Container. Maps your PC's port `5432` to the container's `5432`. This is how your Spring Boot app "sees" the DB. |
+| `-d` | Detached Mode | Runs the container in the background so it doesn't lock up your terminal. |
+| `postgres:15-alpine` | The Image | Uses version `15` of Postgres. "Alpine" means it's a super-lightweight Linux version (saves disk space). |
+
+## Test DB on docker
+Go to Exec tab of container, execute the command
+```
+psql -U postgres -d todo_db
+```
+
+### Anatomy of the Command
+
+| Component | Meaning | Function |
+|-----------|---------|----------|
+| `psql` | The Client | This is the terminal-based front-end for PostgreSQL. It sends your queries to the server and displays the results. |
+| `-U postgres` | The User | Specifies the database user name to connect as. `postgres` is the default **superuser** created when the database is installed. |
+| `-d todo_db` | The Database | Tells the client which specific database inside the server you want to open. A single PostgreSQL server can hold many different databases. |
+
+
+
