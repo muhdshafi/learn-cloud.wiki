@@ -287,3 +287,22 @@ In distributed systems and microservice architectures, two common coordination p
 
 For most standard web applications, **orchestration is the preferred pattern**, as it simplifies service management and deployment. Choreography is more commonly used in **large-scale microservice ecosystems** where event-driven communication provides greater flexibility and scalability.
 
+## Monorepo vs Polyrepo 
+
+### 1. When Polyrepo (Separate Repos) is Better
+This is likely what you are used to in large enterprise environments.
+
+Independent Scaling: The Frontend team can deploy 10 times a day without touching the Backend repo.
+
+Access Control: You can give a Junior Frontend dev access to the Angular repo without showing them the sensitive Java Backend logic.
+
+Build Times: CI/CD pipelines are faster because they only build one small artifact, not the whole stack.
+
+### 2. When Monorepo (Single Repo) is Better
+This is often favored by high-velocity teams (and companies like Google or Meta).
+
+Atomic Changes: If you change a field name in the Database, you update the JPA Entity (Backend) and the TypeScript Interface (Frontend) in one single commit. You never have "version mismatch" bugs.
+
+Infrastructure Sync: Your docker-compose.yml lives with the code it runs. If you change a port in the Backend, you immediately update the Compose file in the same PR.
+
+Simplified Onboarding: A new dev runs git clone once, then docker-compose up, and they have the entire environment.
