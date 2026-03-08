@@ -276,3 +276,14 @@ Best For: Large-scale enterprise architectures.
 Pros: Centralized security policy; microservices stay "clean" and focused only on business logic.
 
 Cons: Requires an API Gateway infrastructure.
+
+## Orchestration vs. Choreography
+
+In distributed systems and microservice architectures, two common coordination patterns are **orchestration** and **choreography**.
+
+**Orchestration** relies on a centralized controller that manages how services interact and when they start. In this model, a central configuration or service acts like a **conductor**, directing each component of the system. For example, **Docker Compose** uses a `docker-compose.yml` file to define service dependencies, startup order, networking, and environment configuration. The orchestration layer ensures that services such as databases, backends, and supporting components are started and connected correctly.
+
+**Choreography**, on the other hand, is a decentralized approach where services operate independently and communicate through **events or messages**. Instead of a central controller dictating the flow, each service reacts to events emitted by other services. Messaging systems such as **RabbitMQ** or **Kafka** are commonly used to implement this pattern, enabling loosely coupled and event-driven architectures.
+
+For most standard web applications, **orchestration is the preferred pattern**, as it simplifies service management and deployment. Choreography is more commonly used in **large-scale microservice ecosystems** where event-driven communication provides greater flexibility and scalability.
+
